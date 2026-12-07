@@ -1263,13 +1263,11 @@ button.kx-lrow:hover{background:var(--accent-softer)}
     var acima = c.insumos.filter(function(i){return i.gasto>i.meta+0.005;}).sort(function(a,b){return (b.gasto-b.meta)-(a.gasto-a.meta);});
     var acimaT = tasks.filter(tOver).sort(function(a,b){return (b.real-b.meta)-(a.real-a.meta);});
     function acimaCard(){
-      var h = '<div class="kx-card"><h3>Itens acima da meta</h3><div class="kx-sub">Tarefas da EAP e insumos em que o realizado já passou da meta de custo.</div>';
-      h += '<h3 style="margin-top:16px;font-size:13px">Tarefas da EAP</h3><div class="kx-list">';
+      var h = '<div class="kx-card"><h3>Itens acima da meta</h3><div class="kx-sub">Tarefas da EAP em que o realizado já passou da meta de custo.</div>';
+      h += '<div class="kx-list" style="margin-top:12px">';
       if(!acimaT.length) h += '<div class="kx-empty">Nenhuma tarefa passou da meta.</div>';
       acimaT.forEach(function(t){ h += '<button type="button" class="kx-row" data-kxo="t:'+esc(t.code)+'" style="--c:var(--bad)"><span class="tick"></span><div><div class="t">'+esc(tn(t))+'</div><div class="d">'+(t.meta>0?'Meta '+BRL.format(t.meta)+' · pago '+BRL.format(t.real):'Fora do orçamento · pago '+BRL.format(t.real))+'</div></div><div><div class="v neg">+'+BRL.format(t.real-t.meta)+'</div><div class="w">'+esc(t.code)+'</div></div></button>'; });
-      h += '</div><h3 style="margin-top:18px;font-size:13px">Insumos</h3><div class="kx-list">';
-      if(!acima.length) h += '<div class="kx-empty">Nenhum insumo passou da meta.</div>';
-      acima.forEach(function(i){ h += '<button type="button" class="kx-row" data-kxo="i:'+esc(i.code)+'" style="--c:var(--bad)"><span class="tick"></span><div><div class="t">'+esc(sent(i.desc))+'</div><div class="d">Meta '+BRL.format(i.meta)+' · pago '+BRL.format(i.gasto)+'</div></div><div><div class="v neg">+'+BRL.format(i.gasto-i.meta)+'</div><div class="w">'+esc(i.code)+'</div></div></button>'; });
+      h += '</div>';
       return h+'</div></div>';
     }
     function proxCard(){
@@ -1365,18 +1363,19 @@ button.kx-lrow:hover{background:var(--accent-softer)}
 
     /* ---------- Blocos da obra ---------- */
     (function(){
-      var h = '<div class="kx-blocos">';
+      var h = '';
+      h += '<div class="kx-card" style="margin-bottom:16px"><h3>Por centro de custo</h3><div class="kx-sub">Nome livre informado em cada lançamento</div><div class="kx-list">';
+      c.centro_custo.slice().sort(function(a,b){return b.valor-a.valor;}).forEach(function(x){
+        h += '<div class="kx-row" style="--c:var(--accent-soft)"><span class="tick"></span><div><div class="t">'+esc(x.nome)+'</div><div class="d">'+x.qtd+' lançamento'+(x.qtd>1?'s':'')+'</div></div><div class="v">'+BRL.format(x.valor)+'</div></div>';
+      });
+      h += '</div></div>';
+      h += '<div class="kx-blocos">';
       blocks.filter(function(b){return b.orc>0||b.real>0;}).slice().sort(function(a,b){ var A=bCalc(a),Bc=bCalc(b); return ((Bc.over?1:0)-(A.over?1:0)) || ((b.meta||0)-(a.meta||0)); }).forEach(function(b){
         var info = bCalc(b);
         h += '<button type="button" class="kx-bl'+(info.over?' over':'')+'" data-kxo="b:'+b.code+'"><h4>'+esc(blockName[b.code])+'</h4><span class="st">'+(info.over?'Acima da meta':(info.real<=0.005?'Sem pagamento':'Em andamento'))+'</span><div class="gw">'+gaugeSvg(info.pct)+'<div class="gv2">'+PCT(info.pct,1)+'</div></div><div class="nums"><div>Meta<b>'+BRL.format(info.meta)+'</b></div><div style="text-align:right">Saldo<b>'+BRL.format(info.falta)+'</b></div></div></button>';
       });
       h += '</div>';
       h += acimaCard();
-      h += '<div class="kx-card"><h3>Por centro de custo</h3><div class="kx-sub">Nome livre informado em cada lançamento</div><div class="kx-list">';
-      c.centro_custo.slice().sort(function(a,b){return b.valor-a.valor;}).forEach(function(x){
-        h += '<div class="kx-row" style="--c:var(--accent-soft)"><span class="tick"></span><div><div class="t">'+esc(x.nome)+'</div><div class="d">'+x.qtd+' lançamento'+(x.qtd>1?'s':'')+'</div></div><div class="v">'+BRL.format(x.valor)+'</div></div>';
-      });
-      h += '</div></div>';
       B.blocos.innerHTML = h;
     })();
 
