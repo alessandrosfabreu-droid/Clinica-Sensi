@@ -1231,6 +1231,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
       var tl = tasks.filter(function(t){return t.block===b.code;});
       var hasM = tl.some(function(t){return t.meta!=null;});
       var falta = hasM ? R2(tl.reduce(function(s,t){return s+tFalta(t);},0)) : Math.max(0, R2((b.meta||0)-b.real));
+      if(b.real>(b.meta||0)+0.005) falta = 0;
       return {meta:b.meta||0, real:b.real, falta:falta, over:b.real>(b.meta||0)+0.005, pct:(b.meta>0)?b.real/b.meta:0, hasM:hasM};
     };
     var iSt = function(i){
@@ -1381,7 +1382,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
     function fecharDraw(){
       var rows = okBlocks.map(function(b){
         var info = bCalc(b), sem = 0, ini = 0;
-        if(info.hasM){ tasks.filter(function(t){return t.block===b.code && tFalta(t)>0.005;}).forEach(function(t){ if(t.real<=0.005) sem += tFalta(t); else ini += tFalta(t); }); }
+        if(info.over){} else if(info.hasM){ tasks.filter(function(t){return t.block===b.code && tFalta(t)>0.005;}).forEach(function(t){ if(t.real<=0.005) sem += tFalta(t); else ini += tFalta(t); }); }
         else { if(info.real<=0.005) sem = info.falta; else ini = info.falta; }
         return {b:b, sem:R2(sem), ini:R2(ini), tot:R2(sem+ini)};
       }).filter(function(r){return r.tot>0;}).sort(function(a,b){return b.tot-a.tot;});
@@ -1390,7 +1391,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
       rows.forEach(function(r){ h += '<button type="button" class="kx-brow'+(st.fbloco && st.fbloco!==r.b.code?' dim':'')+'" data-fb="'+r.b.code+'"><span class="n">'+esc(blockName[r.b.code])+'</span><div class="tr"><i style="width:'+(100*r.sem/max).toFixed(2)+'%;background:var(--ink)"></i><i style="width:'+(100*r.ini/max).toFixed(2)+'%;background:var(--accent)"></i></div><span class="val">'+KS(r.tot)+'</span></button>'; });
       h += '</div></div><div class="kx-card"><h3>Itens</h3><div class="kx-sub">Cada linha é uma tarefa da EAP. Toque para ver a linha completa.</div><div class="kx-chips" style="margin-top:10px"><button type="button" data-fb="" class="'+(st.fbloco===''?'on':'')+'">Todos</button>'+rows.map(function(r){ return '<button type="button" data-fb="'+r.b.code+'" class="'+(st.fbloco===r.b.code?'on':'')+'">'+esc(blockName[r.b.code])+'</button>'; }).join('')+'</div><div class="kx-list">';
       var items = [];
-      tasks.forEach(function(t){ if(tFalta(t)>0.005 && (!st.fbloco || t.block===st.fbloco)) items.push({k:'t:'+t.code, name:tn(t), sub:blockName[t.block]+' · '+(t.real<=0.005?'sem pagamento':PCT(t.real/t.meta,1)+' pago'), v:tFalta(t), code:t.code, c:(t.real<=0.005?'var(--ink)':'var(--accent)')}); });
+      tasks.forEach(function(t){ var bo = blocks.filter(function(x){return x.code===t.block;})[0]; if(bo && bCalc(bo).over) return; if(tFalta(t)>0.005 && (!st.fbloco || t.block===st.fbloco)) items.push({k:'t:'+t.code, name:tn(t), sub:blockName[t.block]+' · '+(t.real<=0.005?'sem pagamento':PCT(t.real/t.meta,1)+' pago'), v:tFalta(t), code:t.code, c:(t.real<=0.005?'var(--ink)':'var(--accent)')}); });
       okBlocks.forEach(function(b){ var info=bCalc(b); if(!info.hasM && info.falta>0.005 && (!st.fbloco || st.fbloco===b.code)) items.push({k:'b:'+b.code, name:blockName[b.code]+' (meta do bloco)', sub:'Meta definida para o bloco inteiro · '+(info.real<=0.005?'sem pagamento':PCT(info.pct,1)+' pago'), v:info.falta, code:b.code, c:(info.real<=0.005?'var(--ink)':'var(--accent)')}); });
       items.sort(function(a,b){return b.v-a.v;}).forEach(function(it){
         h += '<button type="button" class="kx-row" data-kxo="'+esc(it.k)+'" style="--c:'+it.c+'"><span class="tick"></span><div><div class="t">'+esc(it.name)+'</div><div class="d">'+esc(it.sub)+'</div></div><div><div class="v">'+BRL.format(it.v)+'</div><div class="w">'+esc(it.code)+'</div></div></button>';
@@ -1463,7 +1464,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
       } else if(kind==='b'){
         var b = blocks.filter(function(x){return x.code===id;})[0]; if(!b) return;
         var tl = tasks.filter(function(t){return t.block===id;}), info = bCalc(b);
-        var abertos = tl.filter(function(t){return tFalta(t)>0.005;}).sort(function(a,c2){return tFalta(c2)-tFalta(a);});
+        var abertos = tl.filter(function(t){return !info.over && tFalta(t)>0.005;}).sort(function(a,c2){return tFalta(c2)-tFalta(a);});
         var demais = tl.filter(function(t){return tFalta(t)<=0.005;});
         var trow = function(t){ var s=tSt(t); return '<button type="button" class="kx-lrow" data-kxo="t:'+esc(t.code)+'"><div><div class="a">'+esc(tn(t))+'</div><div class="b">'+esc(t.code)+' · '+esc(s.t)+'</div></div><div class="c">'+BRL.format(t.real)+'<small>'+(t.meta!=null?'meta '+BRL.format(t.meta):'orçado '+BRL.format(t.orc))+'</small></div></button>'; };
         h = '<div class="top"><div><div class="code">BLOCO · '+esc(b.code)+'</div><h3>'+esc(blockName[id])+'</h3></div><button type="button" class="x" data-kxclose="1">Fechar</button></div>'+
