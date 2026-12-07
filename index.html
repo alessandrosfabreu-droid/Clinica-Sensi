@@ -1564,7 +1564,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
       Q.forEach(function(it,ix){
         if(nq && norm(it.q+' '+it.a.replace(/<[^>]+>/g,' ')).indexOf(nq)<0) return;
         shown++;
-        h += '<details class="faq-it kx-card"'+(nq&&shown===1?' open':'')+'><summary>'+esc(it.q)+'</summary><div class="faq-a">'+it.a+'<div class="faq-go">'+it.go.map(function(g){ return '<button type="button" class="faq-btn" data-ix="'+ix+'" data-v="'+g[1]+'">'+esc(g[0])+' →</button>'; }).join('')+'</div></div></details>';
+        h += '<details class="faq-it kx-card"'+(nq&&shown===1?' open':'')+'><summary>'+esc(it.q)+'</summary><div class="faq-a">'+it.a+'<div class="faq-go">'+(it.go||[]).map(function(g){ return '<button type="button" class="faq-btn" data-ix="'+ix+'" data-v="'+g[1]+'">'+esc(g[0])+' →</button>'; }).join('')+'</div></div></details>';
       });
       if(!shown) h = '<div class="kx-card"><p class="faq-a" style="margin:0">Não encontrei essa dúvida nas perguntas frequentes.</p><div class="faq-go"><button type="button" class="faq-btn" data-search="1">Buscar "'+esc(q)+'" nos itens do orçamento →</button></div></div>';
       list.innerHTML = h;
