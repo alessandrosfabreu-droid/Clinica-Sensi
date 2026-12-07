@@ -1364,19 +1364,19 @@ button.kx-lrow:hover{background:var(--accent-softer)}
     /* ---------- Blocos da obra ---------- */
     (function(){
       var h = '';
-      h += '<div class="kx-card" style="margin-bottom:16px"><h3>Por centro de custo</h3><div class="kx-sub">Total lançado em cada centro, separado entre o que já foi pago e o que ainda vai vencer.</div><div class="kx-list">';
-      var ccAv = {}; lanc.forEach(function(l){ ccAv[l.cc] = R2((ccAv[l.cc]||0) + (l.a_vencer_valor||0)); });
-      c.centro_custo.slice().sort(function(a,b){return b.valor-a.valor;}).forEach(function(x){
-        var av = ccAv[x.nome] || 0;
-        h += '<div class="kx-row" style="--c:var(--accent-soft)"><span class="tick"></span><div><div class="t">'+esc(x.nome)+'</div><div class="d">'+x.qtd+' lançamento'+(x.qtd>1?'s':'')+' · pago '+BRL.format(R2(x.valor-av))+(av>0.005?' · a vencer '+BRL.format(av):'')+'</div></div><div class="v">'+BRL.format(x.valor)+'</div></div>';
-      });
-      h += '</div></div>';
       h += '<div class="kx-blocos">';
       blocks.filter(function(b){return b.orc>0||b.real>0;}).slice().sort(function(a,b){ var A=bCalc(a),Bc=bCalc(b); return ((Bc.over?1:0)-(A.over?1:0)) || ((b.meta||0)-(a.meta||0)); }).forEach(function(b){
         var info = bCalc(b);
         h += '<button type="button" class="kx-bl'+(info.over?' over':'')+'" data-kxo="b:'+b.code+'"><h4>'+esc(blockName[b.code])+'</h4><span class="st">'+(info.over?'Acima da meta':(info.real<=0.005?'Sem pagamento':'Em andamento'))+'</span><div class="gw">'+gaugeSvg(info.pct)+'<div class="gv2">'+PCT(info.pct,1)+'</div></div><div class="nums"><div>Meta<b>'+BRL.format(info.meta)+'</b></div><div style="text-align:right">Saldo<b>'+BRL.format(info.falta)+'</b></div></div></button>';
       });
       h += '</div>';
+      h += '<div class="kx-card" style="margin-top:16px"><h3>Por centro de custo</h3><div class="kx-sub">Total lançado em cada centro, separado entre o que já foi pago e o que ainda vai vencer.</div><div class="kx-list">';
+      var ccAv = {}; lanc.forEach(function(l){ ccAv[l.cc] = R2((ccAv[l.cc]||0) + (l.a_vencer_valor||0)); });
+      c.centro_custo.slice().sort(function(a,b){return b.valor-a.valor;}).forEach(function(x){
+        var av = ccAv[x.nome] || 0;
+        h += '<div class="kx-row" style="--c:var(--accent-soft)"><span class="tick"></span><div><div class="t">'+esc(x.nome)+'</div><div class="d">'+x.qtd+' lançamento'+(x.qtd>1?'s':'')+' · pago '+BRL.format(R2(x.valor-av))+(av>0.005?' · a vencer '+BRL.format(av):'')+'</div></div><div class="v">'+BRL.format(x.valor)+'</div></div>';
+      });
+      h += '</div></div>';
       h += acimaCard();
       B.blocos.innerHTML = h;
     })();
