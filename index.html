@@ -1224,7 +1224,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
     var tOver = function(t){ return t.meta!=null && t.real>t.meta+0.005; };
     var tSt = function(t){
       if(tOver(t)) return {t:t.meta>0?'Acima da meta':'Fora do orçamento', c:'var(--bad)', over:true, sit:'over'};
-      if(t.real<=0.005) return {t:'A fechar, sem pagamento', c:'var(--ink)', sit:'afechar'};
+      if(t.real<=0.005) return {t:'Sem pagamento', c:'var(--ink)', sit:'afechar'};
       return {t:t.meta!=null ? PCT(t.real/t.meta,1)+' da meta' : 'Em andamento', c:'var(--accent)', sit:'and'};
     };
     var bCalc = function(b){
@@ -1242,7 +1242,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
     var bar = function(parts, tot){ return '<div class="kx-bar">'+parts.map(function(p){ return '<i style="width:'+Math.min(100,100*p[0]/(tot||1)).toFixed(2)+'%;background:'+p[1]+'"></i>'; }).join('')+'</div>'; };
     var gaugeSvg = function(p){ var v=Math.max(0,Math.min(1,p)); return '<svg viewBox="0 0 200 112" role="img" aria-label="'+PCT(p,1)+'"><path class="gt" d="M12 100A88 88 0 0 1 188 100" pathLength="100"/>'+(v>0?'<path class="gv'+(p>1?' ov':'')+'" d="M12 100A88 88 0 0 1 188 100" pathLength="100" stroke-dasharray="'+(v*100).toFixed(2)+' 100"/>':'')+'</svg>'; };
 
-    var VIEWS = [['geral','Visão geral','Resumo do custo da obra.'],['tudo','Todos os itens','Cada linha do orçamento, por tarefa da EAP ou por insumo. Toque num item para ver os lançamentos.'],['blocos','Blocos da obra','Grupos da EAP: orçado × realizado.'],['fechar','O que falta fechar','Saldo do orçado ainda sem lançamento, por bloco e por tarefa.'],['pagamentos','Pagamentos','O que ainda vai sair do caixa e como o realizado foi pago.'],['meses','Mês a mês','Desembolso previsto no cronograma original comparado ao lançado.']];
+    var VIEWS = [['geral','Visão geral','Resumo do custo da obra.'],['tudo','Todos os itens','Cada linha do orçamento, por tarefa da EAP ou por insumo. Toque num item para ver os lançamentos.'],['blocos','Blocos da obra','Grupos da EAP: orçado × realizado.'],['fechar','Saldo da meta','Saldo da meta ainda sem lançamento, por bloco e por tarefa.'],['pagamentos','Pagamentos','O que ainda vai sair do caixa e como o realizado foi pago.'],['meses','Mês a mês','Desembolso previsto no cronograma original comparado ao lançado.']];
     var st = {view:'geral', mode:'tarefa', q:'', foco:'', fbloco:''};
 
     host.innerHTML = '';
@@ -1328,7 +1328,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
             cnt++; var s = tSt(t), f = tFalta(t), right;
             if(s.over) right = '<span class="neg">+'+BRL.format(t.real-t.meta)+'</span><small>acima da meta</small>';
             else if(t.meta==null) right = '<span>'+BRL.format(t.real)+'</span><small>orçado '+BRL.format(t.orc)+'</small>';
-            else right = '<span>'+BRL.format(f)+'</span><small>'+(s.sit==='afechar'?'a fechar':'saldo')+'</small>';
+            else right = '<span>'+BRL.format(f)+'</span><small>'+'saldo'+'</small>';
             var d = descr(t), tg = contem(t);
             body += '<button type="button" class="kx-it" data-kxo="t:'+esc(t.code)+'" style="--c:'+s.c+'"><div class="r1"><div><span class="cd">'+esc(t.code)+'</span><span class="nm">'+esc(tn(t))+'</span></div><div class="vl">'+right+'</div></div>'+
               (d?'<div class="ds">'+esc(d)+'</div>':'')+
@@ -1367,7 +1367,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
       var h = '<div class="kx-blocos">';
       blocks.filter(function(b){return b.orc>0||b.real>0;}).slice().sort(function(a,b){ var A=bCalc(a),Bc=bCalc(b); return ((Bc.over?1:0)-(A.over?1:0)) || ((b.meta||0)-(a.meta||0)); }).forEach(function(b){
         var info = bCalc(b);
-        h += '<button type="button" class="kx-bl'+(info.over?' over':'')+'" data-kxo="b:'+b.code+'"><h4>'+esc(blockName[b.code])+'</h4><span class="st">'+(info.over?'Acima da meta':(info.real<=0.005?'A fechar':'Em andamento'))+'</span><div class="gw">'+gaugeSvg(info.pct)+'<div class="gv2">'+PCT(info.pct,1)+'</div></div><div class="nums"><div>Meta<b>'+BRL.format(info.meta)+'</b></div><div style="text-align:right">Saldo<b>'+BRL.format(info.falta)+'</b></div></div></button>';
+        h += '<button type="button" class="kx-bl'+(info.over?' over':'')+'" data-kxo="b:'+b.code+'"><h4>'+esc(blockName[b.code])+'</h4><span class="st">'+(info.over?'Acima da meta':(info.real<=0.005?'Sem pagamento':'Em andamento'))+'</span><div class="gw">'+gaugeSvg(info.pct)+'<div class="gv2">'+PCT(info.pct,1)+'</div></div><div class="nums"><div>Meta<b>'+BRL.format(info.meta)+'</b></div><div style="text-align:right">Saldo<b>'+BRL.format(info.falta)+'</b></div></div></button>';
       });
       h += '</div>';
       h += '<div class="kx-card"><h3>Por centro de custo</h3><div class="kx-sub">Nome livre informado em cada lançamento</div><div class="kx-list">';
@@ -1541,7 +1541,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
     var bl = function(code){ var b = blocks.filter(function(x){return x.code===code;})[0]; return b; };
     var Q = [];
     Q.push({q:'Quanto já foi gasto na obra?', a:'<p>O realizado até agora é '+B(k.realizado)+', o que equivale a <b>'+PCT(k.pct_meta,1)+'</b> da meta de custo ('+BRL.format(k.meta_projetada)+') e <b>'+PCT(k.pct_executado,1)+'</b> do orçamento inicial ('+BRL.format(k.orc_total_eap)+').</p><p>Esse valor soma todos os lançamentos: pago direto ao fornecedor, contratado parcelado, adiantado pela construtora e pago pelas clientes.</p>', go:[['Ver a visão geral','geral']]});
-    Q.push({q:'Quanto ainda falta gastar?', a:'<p>O saldo da meta de custo é '+B(k.saldo_meta)+' (meta de custo menos o realizado).</p><p>Olhando o orçamento inicial por tarefa, ainda há '+B(saldoPos)+' sem lançamento, distribuídos em '+nSaldo+' tarefas da EAP.</p>', go:[['Ver o que falta fechar','fechar']]});
+    Q.push({q:'Quanto ainda falta gastar?', a:'<p>O saldo da meta de custo é '+B(k.saldo_meta)+' (meta de custo menos o realizado).</p><p>Olhando o orçamento inicial por tarefa, ainda há '+B(saldoPos)+' sem lançamento, distribuídos em '+nSaldo+' tarefas da EAP.</p>', go:[['Ver o saldo da meta','fechar']]});
     Q.push({q:'Como o realizado foi pago?', a:'<ul><li>Pago direto ao fornecedor: '+B(S.direto||0)+'</li><li>Contratado, parcelado: '+B(S.contrato||0)+'</li><li>Pago pelas clientes: '+B(S.clientes||0)+'</li><li>Adiantado pela construtora, a ser reembolsado: '+B(S.reemb||0)+'</li></ul>', go:[['Ver Pagamentos','pagamentos']]});
     Q.push({q:'O que ainda vai sair do caixa?', a:'<p>Parcelas a vencer já consolidadas no realizado: '+B(S.aVencer||0)+'.</p>'+(venc.length?'<ul>'+venc.sort(function(a,b){return a.n-b.n;}).map(function(l){ return '<li>'+esc(titleCase(l.desc))+': '+B(l.a_vencer_valor)+(l.vencimento_txt?' ('+esc(l.vencimento_txt)+')':'')+'</li>'; }).join('')+'</ul>':'')+((S.reembFalta||0)>0?'<p>Além disso, há '+B(S.reembFalta)+' de reembolso à construtora ainda a receber.</p>':''), go:[['Ver próximos pagamentos','pagamentos']]});
     Q.push({q:'O que as clientes já pagaram diretamente?', a:'<p>Foram '+B(S.clientes||0)+' pagos diretamente pelas clientes (móveis soltos e eletrodomésticos). Eles entram no realizado, mas não há comprovantes desses pagamentos.</p>', go:[['Ver Pagamentos','pagamentos']]});
