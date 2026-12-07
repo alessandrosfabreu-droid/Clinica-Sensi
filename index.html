@@ -697,6 +697,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
 .faq-btn:hover{background:var(--accent);color:var(--surface)}
 </style>
 <style id="kx-css2">
+.kx-blocos ~ .kx-card{margin-top:16px}
 .kx{background:radial-gradient(900px 520px at 0% 0%,rgba(232,190,120,.45),transparent 60%),radial-gradient(700px 520px at 100% 10%,rgba(196,112,70,.22),transparent 60%),radial-gradient(800px 600px at 60% 100%,rgba(170,140,110,.22),transparent 60%),linear-gradient(160deg,#f4ece1,#eadfd1);padding:16px;border-radius:30px;--kx-glass:rgba(255,255,255,.62)}
 .kx-card{background:var(--kx-glass,var(--surface));backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
 .kx-card.dark{background:linear-gradient(150deg,#3a2c20,#1f1710)}
@@ -1370,6 +1371,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
         h += '<button type="button" class="kx-bl'+(info.over?' over':'')+'" data-kxo="b:'+b.code+'"><h4>'+esc(blockName[b.code])+'</h4><span class="st">'+(info.over?'Acima da meta':(info.real<=0.005?'Sem pagamento':'Em andamento'))+'</span><div class="gw">'+gaugeSvg(info.pct)+'<div class="gv2">'+PCT(info.pct,1)+'</div></div><div class="nums"><div>Meta<b>'+BRL.format(info.meta)+'</b></div><div style="text-align:right">Saldo<b>'+BRL.format(info.falta)+'</b></div></div></button>';
       });
       h += '</div>';
+      h += acimaCard();
       h += '<div class="kx-card"><h3>Por centro de custo</h3><div class="kx-sub">Nome livre informado em cada lançamento</div><div class="kx-list">';
       c.centro_custo.slice().sort(function(a,b){return b.valor-a.valor;}).forEach(function(x){
         h += '<div class="kx-row" style="--c:var(--accent-soft)"><span class="tick"></span><div><div class="t">'+esc(x.nome)+'</div><div class="d">'+x.qtd+' lançamento'+(x.qtd>1?'s':'')+'</div></div><div class="v">'+BRL.format(x.valor)+'</div></div>';
@@ -1402,7 +1404,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
 
     /* ---------- Pagamentos ---------- */
     (function(){
-      B.pagamentos.innerHTML = '<div class="kx-grid">'+proxCard()+acimaCard()+'</div><div id="kxSplit"></div>';
+      B.pagamentos.innerHTML = proxCard()+'<div id="kxSplit"></div>';
       if(V.split) B.pagamentos.querySelector('#kxSplit').appendChild(V.split);
     })();
 
