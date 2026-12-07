@@ -1321,14 +1321,14 @@ button.kx-lrow:hover{background:var(--accent-softer)}
           var all = tasks.filter(function(t){return t.block===b.code;});
           var list = (nameHit ? all : all.filter(function(t){return !q || tMatch(t,q);})).sort(function(x,y){ return (rank[tSt(x).sit]-rank[tSt(y).sit]) || (tFalta(y)-tFalta(x)) || ((y.meta||0)-(x.meta||0)); });
           var cls = 'kx-card kx-grp'; if(st.foco) cls += (st.foco===b.code ? ' focus' : ' blur'); else if(q && !list.length) cls += ' blur';
-          body += '<section class="'+cls+'" id="kxg-'+b.code.replace('.','-')+'"><div class="gh" data-kxfoco="'+b.code+'" role="button" tabindex="0"><div><h3>'+esc(blockName[b.code])+'</h3><div class="mini">Meta '+BRL.format(info.meta)+' · pago '+BRL.format(info.real)+' · falta '+BRL.format(info.falta)+'</div></div><div class="pct'+(info.over?' neg':'')+'">'+PCT(info.pct,1)+'</div></div>'+bar([[info.real, info.over?'var(--bad)':'var(--ink)']], Math.max(info.meta,info.real))+
+          body += '<section class="'+cls+'" id="kxg-'+b.code.replace('.','-')+'"><div class="gh" data-kxfoco="'+b.code+'" role="button" tabindex="0"><div><h3>'+esc(blockName[b.code])+'</h3><div class="mini">Meta '+BRL.format(info.meta)+' · pago '+BRL.format(info.real)+' · saldo '+BRL.format(info.falta)+'</div></div><div class="pct'+(info.over?' neg':'')+'">'+PCT(info.pct,1)+'</div></div>'+bar([[info.real, info.over?'var(--bad)':'var(--ink)']], Math.max(info.meta,info.real))+
             '<button type="button" class="kx-see" data-kxo="b:'+b.code+'">Resumo do bloco</button>';
           if(!list.length) body += '<div class="kx-empty">'+(q?'Nada encontrado neste bloco.':'Sem itens.')+'</div>';
           list.forEach(function(t){
             cnt++; var s = tSt(t), f = tFalta(t), right;
             if(s.over) right = '<span class="neg">+'+BRL.format(t.real-t.meta)+'</span><small>acima da meta</small>';
             else if(t.meta==null) right = '<span>'+BRL.format(t.real)+'</span><small>orçado '+BRL.format(t.orc)+'</small>';
-            else right = '<span>'+BRL.format(f)+'</span><small>'+(s.sit==='afechar'?'a fechar':'falta')+'</small>';
+            else right = '<span>'+BRL.format(f)+'</span><small>'+(s.sit==='afechar'?'a fechar':'saldo')+'</small>';
             var d = descr(t), tg = contem(t);
             body += '<button type="button" class="kx-it" data-kxo="t:'+esc(t.code)+'" style="--c:'+s.c+'"><div class="r1"><div><span class="cd">'+esc(t.code)+'</span><span class="nm">'+esc(tn(t))+'</span></div><div class="vl">'+right+'</div></div>'+
               (d?'<div class="ds">'+esc(d)+'</div>':'')+
@@ -1367,7 +1367,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
       var h = '<div class="kx-blocos">';
       blocks.filter(function(b){return b.orc>0||b.real>0;}).slice().sort(function(a,b){ var A=bCalc(a),Bc=bCalc(b); return ((Bc.over?1:0)-(A.over?1:0)) || ((b.meta||0)-(a.meta||0)); }).forEach(function(b){
         var info = bCalc(b);
-        h += '<button type="button" class="kx-bl'+(info.over?' over':'')+'" data-kxo="b:'+b.code+'"><h4>'+esc(blockName[b.code])+'</h4><span class="st">'+(info.over?'Acima da meta':(info.real<=0.005?'A fechar':'Em andamento'))+'</span><div class="gw">'+gaugeSvg(info.pct)+'<div class="gv2">'+PCT(info.pct,1)+'</div></div><div class="nums"><div>Meta<b>'+BRL.format(info.meta)+'</b></div><div style="text-align:right">Falta<b>'+BRL.format(info.falta)+'</b></div></div></button>';
+        h += '<button type="button" class="kx-bl'+(info.over?' over':'')+'" data-kxo="b:'+b.code+'"><h4>'+esc(blockName[b.code])+'</h4><span class="st">'+(info.over?'Acima da meta':(info.real<=0.005?'A fechar':'Em andamento'))+'</span><div class="gw">'+gaugeSvg(info.pct)+'<div class="gv2">'+PCT(info.pct,1)+'</div></div><div class="nums"><div>Meta<b>'+BRL.format(info.meta)+'</b></div><div style="text-align:right">Saldo<b>'+BRL.format(info.falta)+'</b></div></div></button>';
       });
       h += '</div>';
       h += '<div class="kx-card"><h3>Por centro de custo</h3><div class="kx-sub">Nome livre informado em cada lançamento</div><div class="kx-list">';
@@ -1443,7 +1443,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
         h = '<div class="top"><div><div class="code">'+esc(t.code)+' · '+esc(blockName[t.block].toUpperCase())+'</div><h3>'+esc(tn(t))+'</h3></div><button type="button" class="x" data-kxclose="1">Fechar</button></div>'+
           (x.eap_servico?'<p>'+esc(sent(x.eap_servico))+(x.eap_conta?'. '+esc(x.eap_conta):'')+'</p>':'')+
           bar([[t.real, s.over?'var(--bad)':'var(--ink)']], Math.max(t.meta!=null?t.meta:t.orc, t.real))+
-          nums([['Orçado',BRL.format(t.orc)]].concat(t.meta!=null?[['Meta',BRL.format(t.meta)]]:[]).concat([['Pago',BRL.format(t.real)]]).concat(s.over?[['Acima da meta',BRL.format(t.real-t.meta),true]]:(t.meta!=null?[['Falta para 100%',BRL.format(f)]]:[['Saldo do orçado',BRL.format(Math.max(0,t.saldo))]])))+
+          nums([['Orçado',BRL.format(t.orc)]].concat(t.meta!=null?[['Meta',BRL.format(t.meta)]]:[]).concat([['Pago',BRL.format(t.real)]]).concat(s.over?[['Acima da meta',BRL.format(t.real-t.meta),true]]:(t.meta!=null?[['Saldo para 100%',BRL.format(f)]]:[['Saldo do orçado',BRL.format(Math.max(0,t.saldo))]])))+
           (t.meta==null?'<p>A meta desta tarefa está definida para o bloco inteiro, não por tarefa.</p>':'')+
           (o && !oLista ? '<h4>O que é</h4><p>'+esc(o)+'</p>' : '')+
           (oLista ? '<h4>Peças previstas no orçamento</h4>'+contem(t).map(function(z){return '<div class="kx-lrow"><div class="a">'+esc(z)+'</div><div></div></div>';}).join('') : '')+
@@ -1469,9 +1469,9 @@ button.kx-lrow:hover{background:var(--accent-softer)}
         var trow = function(t){ var s=tSt(t); return '<button type="button" class="kx-lrow" data-kxo="t:'+esc(t.code)+'"><div><div class="a">'+esc(tn(t))+'</div><div class="b">'+esc(t.code)+' · '+esc(s.t)+'</div></div><div class="c">'+BRL.format(t.real)+'<small>'+(t.meta!=null?'meta '+BRL.format(t.meta):'orçado '+BRL.format(t.orc))+'</small></div></button>'; };
         h = '<div class="top"><div><div class="code">BLOCO · '+esc(b.code)+'</div><h3>'+esc(blockName[id])+'</h3></div><button type="button" class="x" data-kxclose="1">Fechar</button></div>'+
           bar([[info.real, info.over?'var(--bad)':'var(--ink)']], Math.max(info.meta,info.real))+
-          nums([['Orçado',BRL.format(b.orc)],['Meta',BRL.format(info.meta)],['Pago',BRL.format(info.real)],info.over?['Acima da meta',BRL.format(info.real-info.meta),true]:['Falta para 100%',BRL.format(info.falta)]])+
+          nums([['Orçado',BRL.format(b.orc)],['Meta',BRL.format(info.meta)],['Pago',BRL.format(info.real)],info.over?['Acima da meta',BRL.format(info.real-info.meta),true]:['Saldo para 100%',BRL.format(info.falta)]])+
           (info.hasM?'':'<p>A meta deste bloco está definida para o bloco inteiro, não por tarefa.</p>')+
-          (abertos.length?'<h4>Ainda falta</h4>'+abertos.map(trow).join(''):'')+
+          (abertos.length?'<h4>Saldo a lançar</h4>'+abertos.map(trow).join(''):'')+
           (demais.length?'<h4>Sem saldo a lançar ou acima da meta</h4>'+demais.map(trow).join(''):'');
       }
       lastList = list;      lastList = list;
