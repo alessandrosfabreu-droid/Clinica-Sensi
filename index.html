@@ -930,7 +930,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
     function faltaOf(l){ return Math.max(0, Math.round((l.valor-recOf(l)-assOf(l))*100)/100); }
     var clientes = 0;
     var lancAtivos = c.lancamentos.filter(function(l){return !l.excluido;});
-    lancAtivos.forEach(function(l){ if(l.tipo==='Reembolso'){ reemb+=l.valor; reembPago+=recOf(l); reembAssum+=assOf(l); } else if(l.tipo==='Contrato'){ contrato+=l.valor; } else if(l.tipo==='Cliente'){ clientes+=l.valor; } else direto+=l.valor; });
+    lancAtivos.forEach(function(l){ if(l.tipo==='Reembolso'){ reemb+=l.valor; reembPago+=recOf(l); reembAssum+=assOf(l); } else if(l.tipo==='Contrato'){ contrato+=l.valor; } else if(l.tipo==='Cliente'){ clientes+=l.valor; direto+=l.valor; } else direto+=l.valor; });
     var reembFalta = Math.round((reemb - reembPago - reembAssum)*100)/100; if(Math.abs(reembFalta)<0.005) reembFalta = 0;
     var aVencer = Math.round(lancAtivos.reduce(function(s,l){return s+(l.a_vencer_valor||0);},0)*100)/100;
     var jaPago = Math.round((k.realizado - aVencer)*100)/100;
@@ -940,7 +940,6 @@ button.kx-lrow:hover{background:var(--accent-softer)}
       '<div class="split">'+
         '<div class="s-card"><div class="s-label">Pago direto ao fornecedor</div><div class="s-val num">'+BRL.format(direto)+'</div></div>'+
         (contrato>0 ? '<div class="s-card"><div class="s-label">Contratado, parcelado</div><div class="s-val num">'+BRL.format(contrato)+'</div></div>' : '')+
-        (clientes>0 ? '<div class="s-card"><div class="s-label">Pago pelas clientes</div><div class="s-val num">'+BRL.format(clientes)+'</div></div>' : '')+
       '</div>'+
       (aVencer>0 ? '<div class="s-card s-group">'+
         '<div class="s-label">Já consolidado no realizado, com parcelas ainda a vencer</div>'+
@@ -1033,8 +1032,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
       '</button>'+
       '<div class="receipt-accordion-body" id="receiptAccordionBody" hidden>'+
       '<p class="card-sub">Toque em um comprovante para ampliar</p>'+
-      receiptGroup('Pago direto ao fornecedor', lancView.filter(function(l){return l.tipo!=='Reembolso' && l.tipo!=='Contrato' && l.tipo!=='Cliente';}))+
-      receiptGroup('Pago pelas clientes', lancView.filter(function(l){return l.tipo==='Cliente';}))+
+      receiptGroup('Pago direto ao fornecedor', lancView.filter(function(l){return l.tipo!=='Reembolso' && l.tipo!=='Contrato';}))+
       receiptGroup('Contratado, parcelado', lancView.filter(function(l){return l.tipo==='Contrato';}))+
       receiptGroup('Adiantado pela construtora, a receber', lancView.filter(function(l){return l.tipo==='Reembolso' && faltaOf(l)>0.005;}))+
       receiptGroup('Adiantado pela construtora, já acertado', lancView.filter(function(l){return l.tipo==='Reembolso' && faltaOf(l)<=0.005;}))+
@@ -1210,7 +1208,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
     var sent = function(s){ return titleCase(String(s||'').toLowerCase()); };
     var money = function(v){ var s=BRL.format(v), i=s.lastIndexOf(','); return esc(s.slice(0,i))+'<span class="dec">'+esc(s.slice(i))+'</span>'; };
     var lanc = S.lancAtivos;
-    var tipoLbl = {Pix:'Pix','Cartão':'Cartão',Contrato:'Contrato parcelado',Reembolso:'Adiantado pela construtora',Cliente:'Pago pelas clientes'};
+    var tipoLbl = {Pix:'Pix','Cartão':'Cartão',Contrato:'Contrato parcelado',Reembolso:'Adiantado pela construtora',Cliente:'Pago direto ao fornecedor'};
     var dtOf = function(l){ return l.vencimento_txt ? l.vencimento_txt : (l.data ? DATEFULL((l.data||'').slice(0,10)) : 'sem data'); };
 
     var blocks = c.eap_completo.filter(function(g){return g.nivel===2;});
@@ -1244,7 +1242,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
     var gaugeSvg = function(p){ var v=Math.max(0,Math.min(1,p)); return '<svg viewBox="0 0 200 112" role="img" aria-label="'+PCT(p,1)+'"><path class="gt" d="M12 100A88 88 0 0 1 188 100" pathLength="100"/>'+(v>0?'<path class="gv'+(p>1?' ov':'')+'" d="M12 100A88 88 0 0 1 188 100" pathLength="100" stroke-dasharray="'+(v*100).toFixed(2)+' 100"/>':'')+'</svg>'; };
 
     var VIEWS = [['geral','Visão geral','Resumo do custo da obra.'],['blocos','Blocos da obra','Grupos da EAP: orçado × realizado.'],['tudo','Todos os itens','Cada linha do orçamento, por tarefa da EAP ou por insumo. Toque num item para ver os lançamentos.'],['fechar','Saldo da meta','Saldo da meta ainda sem lançamento, por bloco e por tarefa.'],['pagamentos','Pagamentos','O que ainda vai sair do caixa e como o realizado foi pago.'],['meses','Mês a mês','Desembolso previsto no cronograma original comparado ao lançado.']];
-    var st = {view:'geral', mode:'tarefa', q:'', foco:'', fbloco:''};
+    var st = {view:'geral', mode:'tarefa', q:'', foco:'', fbloco:'', pg:''};
 
     host.innerHTML = '';
     var shell = el('div','kx');
@@ -1305,6 +1303,9 @@ button.kx-lrow:hover{background:var(--accent-softer)}
     var blocksSorted = blocks.slice().sort(function(a,b){return (b.meta||0)-(a.meta||0);});
     var okBlocks = blocksSorted.filter(function(b){return b.orc>0||b.real>0;});
     var tMatch = function(t,q){ return norm([t.code, tn(t), t.x.eap_servico, t.x.o_que_e, t.x.composicao_orc, blockName[t.block]].join(' ')).indexOf(q)>=0; };
+    var payOf = function(list){ var v=0, av=0; list.forEach(function(l){ v+=l.valor; av+=(l.a_vencer_valor||0); }); return {n:list.length, v:R2(v), av:R2(av), pago:R2(v-av), k: !list.length ? 'sem' : (av>0.005 ? 'avencer' : 'pago')}; };
+    var lancBy = function(key,val){ return lanc.filter(function(l){return l[key]===val;}); };
+    var PG = [['','Todos'],['avencer','A pagar (parcela a vencer)'],['pago','Já pagos'],['sem','Sem lançamento']];
     function focar(code){ st.foco = (st.foco===code ? '' : code); drawTudo(); if(st.foco){ var cd = shell.querySelector('#kxg-'+st.foco.replace('.','-')); if(cd) cd.scrollIntoView({block:'nearest', behavior:'smooth'}); } }
     function tudoHtml(){
       var q = norm(st.q).trim();
@@ -1312,13 +1313,16 @@ button.kx-lrow:hover{background:var(--accent-softer)}
       if(st.mode==='tabelas') return h+'</div><div id="kxTabs"></div>';
       h += '<label class="kx-search"><input id="kxQ" type="search" placeholder="Buscar item, código ou bloco" value="'+esc(st.q)+'" autocomplete="off"></label><span class="kx-count" id="kxCnt"></span></div>';
       var cnt = 0, body = '';
+      var pgBar = '<div class="kx-chips" id="kxPg" style="margin:10px 0 14px">'+PG.map(function(x){ return '<button type="button" data-pg="'+x[0]+'" class="'+(st.pg===x[0]?'on':'')+'">'+x[1]+'</button>'; }).join('')+'</div>';
+      var pgOk = function(info){ return !st.pg || info.k===st.pg; };
+      var pgTxt = function(info){ return info.n ? ' · '+(info.av>0.005 ? 'a pagar '+BRL.format(info.av)+' de '+BRL.format(info.v) : 'lançado e pago') : ' · sem lançamento'; };
       if(st.mode==='tarefa'){
         h += '<div class="kx-chips" id="kxChips"><button type="button" data-b="" class="'+(st.foco===''?'on':'')+'">Todos os blocos</button>'+okBlocks.map(function(b){ return '<button type="button" data-b="'+b.code+'" class="'+(st.foco===b.code?'on':'')+'">'+esc(blockName[b.code])+'</button>'; }).join('')+'</div>';
         var rank = {afechar:0, and:1, over:2};
         okBlocks.forEach(function(b){
           var info = bCalc(b), nameHit = q && norm(blockName[b.code]).indexOf(q)>=0;
           var all = tasks.filter(function(t){return t.block===b.code;});
-          var list = (nameHit ? all : all.filter(function(t){return !q || tMatch(t,q);})).sort(function(x,y){ return (rank[tSt(x).sit]-rank[tSt(y).sit]) || (tFalta(y)-tFalta(x)) || ((y.meta||0)-(x.meta||0)); });
+          var list = (nameHit ? all : all.filter(function(t){return !q || tMatch(t,q);})).filter(function(t){return pgOk(payOf(lancBy('eap',t.code)));}).sort(function(x,y){ return (rank[tSt(x).sit]-rank[tSt(y).sit]) || (tFalta(y)-tFalta(x)) || ((y.meta||0)-(x.meta||0)); });
           var cls = 'kx-card kx-grp'; if(st.foco) cls += (st.foco===b.code ? ' focus' : ' blur'); else if(q && !list.length) cls += ' blur';
           body += '<section class="'+cls+'" id="kxg-'+b.code.replace('.','-')+'"><div class="gh" data-kxfoco="'+b.code+'" role="button" tabindex="0"><div><h3>'+esc(blockName[b.code])+'</h3><div class="mini">Meta '+BRL.format(info.meta)+' · pago '+BRL.format(info.real)+' · saldo '+BRL.format(info.falta)+'</div></div><div class="pct'+(info.over?' neg':'')+'">'+PCT(info.pct,1)+'</div></div>'+bar([[info.real, info.over?'var(--bad)':'var(--ink)']], Math.max(info.meta,info.real))+
             '<button type="button" class="kx-see" data-kxo="b:'+b.code+'">Resumo do bloco</button>';
@@ -1332,13 +1336,13 @@ button.kx-lrow:hover{background:var(--accent-softer)}
             body += '<button type="button" class="kx-it" data-kxo="t:'+esc(t.code)+'" style="--c:'+s.c+'"><div class="r1"><div><span class="cd">'+esc(t.code)+'</span><span class="nm">'+esc(tn(t))+'</span></div><div class="vl">'+right+'</div></div>'+
               (d?'<div class="ds">'+esc(d)+'</div>':'')+
               (tg.length?'<div class="tags">'+tg.map(function(x){return '<span>'+esc(x)+'</span>';}).join('')+'</div>':'')+
-              '<div class="st">'+(t.meta!=null?'Meta '+BRL.format(t.meta):'Orçado '+BRL.format(t.orc)+' (meta no bloco)')+' · pago '+BRL.format(t.real)+'</div></button>';
+              '<div class="st">'+(t.meta!=null?'Meta '+BRL.format(t.meta):'Orçado '+BRL.format(t.orc)+' (meta no bloco)')+' · lançado '+BRL.format(t.real)+esc(pgTxt(payOf(lancBy('eap',t.code))))+'</div></button>';
           });
           body += '</section>';
         });
       } else {
         var groups = {A:[],B:[],C:[],'':[]};
-        c.insumos.forEach(function(i){ if(q && norm(i.code+' '+i.desc).indexOf(q)<0) return; (groups[i.cls]||groups['']).push(i); });
+        c.insumos.forEach(function(i){ if(q && norm(i.code+' '+i.desc).indexOf(q)<0) return; if(!pgOk(payOf(lancBy('insumo',i.code)))) return; (groups[i.cls]||groups['']).push(i); });
         var ttl = {A:'Classe A',B:'Classe B',C:'Classe C','':'Sem classe'};
         ['A','B','C',''].forEach(function(g){
           var list = groups[g].sort(function(a,b){return b.orc-a.orc;}); if(!list.length) return;
@@ -1352,7 +1356,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
         });
       }
       st._cnt = cnt;
-      return h+'<div class="kx-tudo" id="kxTudoG">'+(body||'<div class="kx-empty">Nada encontrado.</div>')+'</div>';
+      return h+pgBar+'<div class="kx-tudo" id="kxTudoG">'+(body||'<div class="kx-empty">Nada encontrado.</div>')+'</div>';
     }
     function drawTudo(keepFocus){
       B.tudo.innerHTML = tudoHtml();
@@ -1483,7 +1487,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
     }
     function openAbout(){
       var P = ['A meta de custo é o custo projetado por insumo, já com as reduções e substituições negociadas. O orçamento inicial é a EAP completa (Obra + Ambientação).',
-        'Realizado é a soma de todos os lançamentos ativos do Controle Financeiro: pago direto, contratado parcelado (pelo valor total fechado), adiantado pela construtora e pago pelas clientes sem comprovante. Cada lançamento cai em um insumo e em uma tarefa da EAP, então a soma bate nas duas visões (por tarefa e por insumo), nos blocos, no centro de custo e no mês a mês.',
+        'Realizado é a soma de todos os lançamentos ativos do Controle Financeiro: pago direto, contratado parcelado (pelo valor total fechado), adiantado pela construtora. Cada lançamento cai em um insumo e em uma tarefa da EAP, então a soma bate nas duas visões (por tarefa e por insumo), nos blocos, no centro de custo e no mês a mês.',
         'Saldo da meta = meta de custo − realizado. Nas visões por bloco e por tarefa o parâmetro é o orçado inicial, porque a meta existe por insumo. Por isso um item pode estar acima da meta do insumo sem estar acima do orçado da tarefa, e o contrário.',
         'Parcelas a vencer já estão no realizado pelo valor total. Elas aparecem em Pagamentos como o que ainda vai sair do caixa. Lançamentos sem data entram em dezembro no mês a mês.'];
       modal.innerHTML = '<div class="kx-dlg" role="dialog" aria-modal="true"><div class="top"><div><div class="code">AA CONSTRUÇÃO</div><h3>Como os números são calculados</h3></div><button type="button" class="x" data-kxclose="1">Fechar</button></div>'+P.map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+'</div>';
@@ -1505,6 +1509,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
       if(t.closest('[data-kxabout]')){ openAbout(); return; }
       var m = t.closest('#kxMode button'); if(m){ st.mode = m.getAttribute('data-m'); drawTudo(); return; }
       var ch = t.closest('#kxChips button'); if(ch){ var cb = ch.getAttribute('data-b'); if(!cb){ st.foco=''; drawTudo(); } else focar(cb); return; }
+      var pgb = t.closest('#kxPg button'); if(pgb){ st.pg = pgb.getAttribute('data-pg'); drawTudo(); return; }
       var gh = t.closest('[data-kxfoco]'); if(gh){ focar(gh.getAttribute('data-kxfoco')); return; }
       var fb = t.closest('[data-fb]'); if(fb){ var v = fb.getAttribute('data-fb'); st.fbloco = (st.fbloco===v?'':v); fecharDraw(); return; }
     });
@@ -1545,9 +1550,8 @@ button.kx-lrow:hover{background:var(--accent-softer)}
     var Q = [];
     Q.push({q:'Quanto já foi gasto na obra?', a:'<p>O realizado até agora é '+B(k.realizado)+', o que equivale a <b>'+PCT(k.pct_meta,1)+'</b> da meta de custo ('+BRL.format(k.meta_projetada)+') e <b>'+PCT(k.pct_executado,1)+'</b> do orçamento inicial ('+BRL.format(k.orc_total_eap)+').</p><p>Esse valor soma todos os lançamentos: pago direto ao fornecedor, contratado parcelado, adiantado pela construtora e pago pelas clientes.</p>', go:[['Ver a visão geral','geral']]});
     Q.push({q:'Quanto ainda falta gastar?', a:'<p>O saldo da meta de custo é '+B(k.saldo_meta)+' (meta de custo menos o realizado).</p><p>Olhando o orçamento inicial por tarefa, ainda há '+B(saldoPos)+' sem lançamento, distribuídos em '+nSaldo+' tarefas da EAP.</p>', go:[['Ver o saldo da meta','fechar']]});
-    Q.push({q:'Como o realizado foi pago?', a:'<ul><li>Pago direto ao fornecedor: '+B(S.direto||0)+'</li><li>Contratado, parcelado: '+B(S.contrato||0)+'</li><li>Pago pelas clientes: '+B(S.clientes||0)+'</li><li>Adiantado pela construtora, a ser reembolsado: '+B(S.reemb||0)+'</li></ul>', go:[['Ver Pagamentos','pagamentos']]});
+    Q.push({q:'Como o realizado foi pago?', a:'<ul><li>Pago direto ao fornecedor: '+B(S.direto||0)+'</li><li>Contratado, parcelado: '+B(S.contrato||0)+'</li><li>Adiantado pela construtora, a ser reembolsado: '+B(S.reemb||0)+'</li></ul>', go:[['Ver Pagamentos','pagamentos']]});
     Q.push({q:'O que ainda vai sair do caixa?', a:'<p>Parcelas a vencer já consolidadas no realizado: '+B(S.aVencer||0)+'.</p>'+(venc.length?'<ul>'+venc.sort(function(a,b){return a.n-b.n;}).map(function(l){ return '<li>'+esc(titleCase(l.desc))+': '+B(l.a_vencer_valor)+(l.vencimento_txt?' ('+esc(l.vencimento_txt)+')':'')+'</li>'; }).join('')+'</ul>':'')+((S.reembFalta||0)>0?'<p>Além disso, há '+B(S.reembFalta)+' de reembolso à construtora ainda a receber.</p>':''), go:[['Ver próximos pagamentos','pagamentos']]});
-    Q.push({q:'O que as clientes já pagaram diretamente?', a:'<p>Foram '+B(S.clientes||0)+' pagos diretamente pelas clientes (móveis soltos e eletrodomésticos). Eles entram no realizado, mas não há comprovantes desses pagamentos.</p>', go:[['Ver Pagamentos','pagamentos']]});
     Q.push({q:'O que a construtora adiantou e como funciona o reembolso?', a:'<p>A construtora adiantou '+B(S.reemb||0)+'. Já foram reembolsados '+B(S.reembPago||0)+'.'+((S.reembAssum||0)>0?' A parte da Vitória, sem cobrança, é '+B(S.reembAssum)+'.':'')+' Falta receber '+B(S.reembFalta||0)+'.</p>', go:[['Ver Pagamentos','pagamentos']]});
     Q.push({q:'Quanto foi gasto em cada etapa da obra?', a:'<ul>'+blocks.filter(function(b){return b.orc>0||b.real>0;}).map(function(b){ return '<li>'+esc(sent(b.desc))+': '+B(b.real)+' <span class="faq-mut">de '+BRL.format(b.orc)+' orçados</span></li>'; }).join('')+'</ul>', go:[['Ver Blocos da obra','blocos']].concat(blocks.filter(function(b){return b.real>0;}).slice(0,0))});
     Q.push({q:'Por que alguns itens estão acima da meta?', a:'<p>'+acima.length+' insumos já passaram da meta de custo. Isso quer dizer que o realizado ficou maior que o custo projetado daquele insumo (inclui itens que não estavam no orçamento). Os maiores:</p><ul>'+acima.slice(0,4).map(function(i){ return '<li>'+esc(sent(i.desc))+': <b>+'+BRL.format(i.gasto-i.meta)+'</b></li>'; }).join('')+'</ul>', go:[['Ver todos os itens acima da meta','pagamentos']]});
