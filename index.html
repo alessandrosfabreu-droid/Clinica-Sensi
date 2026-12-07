@@ -787,7 +787,7 @@ button.kx-lrow:hover{background:var(--accent-softer)}
   /* ================= PRAZO ================= */
   function renderPrazo(){
     var p = DATA.prazo;
-    var start = new Date(p.inicio+'T00:00:00Z'), end = new Date(p.fim+'T00:00:00Z'), today = new Date(p.hoje+'T00:00:00Z');
+    var start = new Date(p.inicio+'T00:00:00Z'), end = new Date(p.fim+'T00:00:00Z'), today = new Date((function(){ var n=new Date(), z=function(x){return (x<10?'0':'')+x;}; return n.getFullYear()+'-'+z(n.getMonth()+1)+'-'+z(n.getDate()); })()+'T00:00:00Z');
     var totalDays = Math.round((end-start)/86400000);
     var elapsed = Math.max(0, Math.min(totalDays, Math.round((today-start)/86400000)));
     var remaining = totalDays - elapsed;
